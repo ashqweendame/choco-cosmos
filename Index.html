@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Chocolate Cosmos and butterflies</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  </style>
+  <canvas
+    id="c"
+    width="1080"
+    height="1920"
+    aria-label="Animated ASCII bouquet of Chocolate Cosmos with butterflies"
+  ></canvas>
+  <script>
+    const D = {
+      FRAME_WIDTH: 740.0,
+      CAMERA_CENTER: [346.0, 688.0],
+      KNOT: [347.0, 733.0, 10.0],
+      FLOWERS: [
+        [364, 534, 46, 0],
+        [298, 432, 42, 0],
+        [352, 374, 40, 0],
+        [412, 628, 40, 0],
+        [446, 522, 34, 0],
+        [405, 490, 32, 0],
+        [292, 525, 33, 0],
+        [284, 620, 31, 0],
+        [470, 410, 32, 0],
+        [143, 473, 31, 0],
+        [228, 570, 29, 0],
+        [188, 602, 28, 0],
+        [225, 492, 28, 0],
+        [118, 420, 30, 0],
+        [122, 370, 22, 0],
+        [410, 352, 28, 0],
+        [272, 372, 29, 0],
+        [396, 268, 30, 0],
+        [445, 448, 30, 0],
+        [155, 536, 26, 0],
+        [527, 372, 25, 0],
+        [548, 566, 29, 0],
+        [577, 630, 20, 0],
+        [482, 362, 27, 0],
+        [330, 293, 25, 0],
+        [243, 296, 24, 0],
+        [455, 291, 13, 0],
+        [405, 300, 16, 0],
+        [82, 543, 18, 0],
+        [598, 494, 15, 0],
+        [347, 250, 14, 0],
+        [330, 480, 26, 0],
+        [350, 440, 28, 0],
+        [180, 440, 24, 0],
+        [440, 580, 26, 0],
+        [340, 585, 24, 0],
+        [212, 366, 38, 1],
+        [488, 470, 37, 1],
+        [556, 452, 30, 1],
+        [446, 322, 27, 1],
+        [530, 506, 25, 1],
+        [172, 382, 22, 1],
+        [308, 330, 24, 1],
+        [395, 410, 28, 1],
+        [520, 420, 24, 1],
+        [360, 322, 22, 1],
+        [250, 420, 25, 1],
+        [153, 597, 18, 1],
+        [172, 405, 21, 2],
+        [200, 446, 25, 2],
+        [384, 450, 27, 2],
+        [338, 470, 20, 2],
+        [256, 462, 22, 2],
+        [232, 527, 23, 2],
+        [323, 596, 27, 2],
+        [498, 632, 25, 2],
+        [495, 570, 23, 2],
+        [99, 502, 21, 2],
+        [120, 578, 13, 2],
+        [276, 244, 15, 2],
+        [406, 566, 20, 2],
+        [272, 276, 17, 2],
+        [526, 338, 18, 2],
+        [430, 395, 19, 2],
+      ],
+      FOOT_REACH: [268.0, 402.0],
+      FOOT_HEIGHT: [915.0, 1004.0],
+      SHEETS: [
+        [
+          [
+            [
+              [334, 718],
+              [331, 730],
+              [335, 740],
+            ],
+            [
+              [292, 684],
+              [282, 716],
+              [288, 744],
+            ],
+            [
+              [250, 662],
+              [232, 706],
+              [228, 750],
+            ],
+            [
+              [216, 644],
+              [203, 696],
+              [186, 746],
+            ],
+          ],
+          20,
+          -10,
+          true,
+        ],
+        [
+          [
+            [
+              [360, 718],
+              [363, 730],
+              [360, 742],
+            ],
+            [
+              [404, 700],
+              [412, 732],
+              [406, 758],
+            ],
+            [
+              [454, 688],
+              [468, 728],
+              [466, 774],
+            ],
+            [
+              [498, 676],
+              [494, 730],
+              [503, 780],
+            ],
+          ],
+          20,
+          -10,
+          true,
+        ],
+        [
+          [
+            [
+              [330, 744],
+              [337, 748],
+              [344, 750],
+            ],
+            [
+              [284, 806],
+              [303, 815],
+              [326, 820],
+            ],
+            [
+              [238, 880],
+              [257, 885],
+              [280, 890],
+            ],
+            [
+              [229, 950],
+              [249, 954],
+              [270, 946],
+            ],
+            [
+              [262, 1014],
+              [279, 1000],
+              [296, 982],
+            ],
+            [
+              [310, 1062],
+              [324, 1038],
+              [337, 1014],
+            ],
+          ],
+          30,
+          8,
+          false,
+        ],
+        [
+          [
+            [
+              [350, 744],
+              [358, 747],
+              [366, 744],
+            ],
+            [
+              [362, 812],
+              [382, 811],
+              [402, 800],
+            ],
+            [
+              [392, 884],
+              [413, 880],
+              [434, 868],
+            ],
+            [
+              [411, 964],
+              [433, 960],
+              [456, 950],
+            ],
+            [
+              [411, 1054],
+              [434, 1056],
+              [459, 1046],
+            ],
+            [
+              [386, 1146],
+              [408, 1154],
+              [430, 1161],
+            ],
+          ],
+          34,
+          8,
+          false,
+        ],
+        [
+          [
+            [
+              [334, 716],
+              [330, 729],
+              [334, 742],
+            ],
+            [
+              [291, 668],
+              [283, 710],
+              [290, 752],
+            ],
+            [
+              [248, 643],
+              [233, 700],
+              [236, 763],
+            ],
+            [
+              [215, 642],
+              [181, 694],
+              [190, 754],
+            ],
+          ],
+          44,
+          20,
+          true,
+        ],
+        [
+          [
+            [
+              [360, 716],
+              [364, 729],
+              [360, 744],
+            ],
+            [
+              [405, 689],
+              [413, 730],
+              [407, 768],
+            ],
+            [
+              [456, 670],
+              [470, 724],
+              [462, 788],
+            ],
+            [
+              [500, 676],
+              [515, 726],
+              [500, 784],
+            ],
+          ],
+          44,
+          20,
+          true,
+        ],
+      ],
+      BUTTERFLIES: [
+        [
+          [203, 297, 60],
+          112,
+          [0.3, -0.95, 0.1],
+          [-0.96, -0.18, 0.2],
+          0.0,
+          0.2,
+          false,
+        ],
+        [
+          [508, 318, 70],
+          116,
+          [-0.34, -0.92, 0.2],
+          [0.9, -0.42, 0.1],
+          1.0,
+          0.737,
+          false,
+        ],
+        [
+          [282.83, 647.27, 146.27],
+          92,
+          [-0.9472, -0.3136, -0.067],
+          [0.237, -0.8006, 0.5504],
+          0.55,
+          1.052,
+          true,
+        ],
+        [
+          [98, 634, 60],
+          78,
+          [0.22, -0.95, 0.1],
+          [-0.94, -0.1, 0.3],
+          0.35,
+          0.713,
+          false,
+        ],
+        [
+          [612, 548, 70],
+          58,
+          [-0.42, -0.88, 0.1],
+          [0.86, -0.36, 0.3],
+          1.0,
+          0.563,
+          false,
+        ],
+        [
+          [66, 462, 20],
+          50,
+          [0.55, -0.82, 0.1],
+          [-0.8, -0.5, 0.3],
+          0.2,
+          0.397,
+          false,
+        ],
+      ],
+      WING_VEINS: [
+        [0.08, 0.22, 0.35, 0.48, 0.61, 0.74, 0.88],
+        [0.1, 0.25, 0.4, 0.55, 0.7, 0.86],
+      ],
+      FORE_WING: [
+        [0.04, 0.1],
+        [0.3, 0.46],
+        [0.62, 0.8],
+        [0.86, 0.97],
+        [0.98, 0.95],
+        [1.0, 0.8],
+        [0.92, 0.58],
+        [0.83, 0.36],
+        [0.72, 0.14],
+        [0.4, 0.0],
+        [0.05, -0.03],
+      ],
+      HIND_WING: [
+        [0.06, 0.06],
+        [0.38, 0.16],
+        [0.66, 0.12],
+        [0.82, -0.08],
+        [0.83, -0.32],
+        [0.7, -0.54],
+        [0.5, -0.67],
+        [0.31, -0.66],
+        [0.15, -0.46],
+        [0.05, -0.12],
+      ],
+      DRIFTERS: [
+        [[424.7, 1114.9], [0.28, 3.41, 0.91], 22.4],
+        [[154.8, 1189.5], [1.87, 5.12, 0.74], 21.0],
+        [[519.2, 1348.2], [0.03, 4.05, 5.21], 15.1],
+        [[279.0, 34.8], [4.9, 3.22, 3.59], 17.6],
+        [[-41.8, 135.1], [5.9, 2.74, 2.64], 18.5],
+        [[11.8, 245.6], [2.48, 3.43, 1.03], 18.0],
+        [[336.6, 394.7], [4.9, 3.03, 4.32], 18.7],
+        [[427.3, 421.1], [2.99, 6.11, 2.54], 21.1],
+        [[682.7, 573.0], [4.09, 4.55, 2.18], 15.5],
+        [[98.9, 684.2], [2.09, 1.21, 3.83], 17.3],
+        [[624.7, 811.6], [0.93, 0.46, 0.42], 22.5],
+        [[610.3, 902.4], [0.04, 3.02, 1.63], 24.3],
+      ],
+      FREED: [
+        [25.7, 186.0, 36.3, 1.269, 0.791, -1.148, 1],
+        [548.5, 493.0, 35.0, 0.883, 1.0, 0.025, -1],
+        [328.8, 89.2, 28.2, 0.485, 1.0, -0.281, -1],
+        [490.1, 127.6, 34.4, 0.688, 1.0, -0.165, -1],
+        [288.5, 394.8, 35.3, 0.919, 0.972, -0.206, -1],
+        [401.4, 111.9, 35.3, 1.232, 1.0, 0.009, -1],
+        [645.0, 225.2, 27.2, 0.473, 1.0, 0.552, -1],
+        [22.4, 368.4, 29.3, 1.448, 1.0, -0.441, -1],
+        [668.6, 410.2, 31.6, 1.032, 0.979, 0.279, 1],
+        [144.6, 191.9, 33.7, 0.706, 0.441, -0.497, -1],
+        [220.9, 12.0, 31.2, 1.452, 0.594, -0.231, -1],
+        [217.8, 327.4, 37.5, 0.284, 1.0, -0.641, -1],
+        [563.3, 247.9, 33.5, 1.376, 1.0, 0.633, 1],
+        [41.6, 178.4, 33.0, 0.235, 1.0, -0.196, 1],
+      ],
+      TRAIL: [
+        [282.8, 649.0, 146.3, 1.0],
+        [373.6, 648.2, 149.3, 1.0],
+        [459.2, 650.2, 137.7, 1.0],
+        [531.5, 645.5, 113.9, 1.0],
+        [584.9, 623.5, 81.8, 1.0],
+        [617.5, 583.2, 45.6, 1.0],
+        [630.4, 532.9, 9.2, 1.0],
+        [620.2, 473.0, -7.9, 0.8],
+        [600.7, 433.9, 11.4, 0.43],
+        [591.9, 423.8, 47.2, 0.09],
+      ],
+      LIGHT: [0.3381, -0.6639, 0.667],
+      USERNAME: "happy birthday, marielle!",
+    };
+    const W = 540,
+      H = 960,
+      CW = 4,
+      CH = 6,
+      CO = 270,
+      RO = 320,
+      N = W * H,
+      K = W / D.FRAME_WIDTH,
+      OX = W / 2 - D.CAMERA_CENTER[0] * K,
+      OY = H / 2 - D.CAMERA_CENTER[1] * K,
+      TAU = Math.PI * 2;
+    let seed = 11;
+    const R = (a = 0, b = 1) => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return a + ((b - a) * seed) / 4294967296;
+    };
+    const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v),
+      ss = (a, b, v) => {
+        v = cl((v - a) / (b - a));
+        return v * v * (3 - 2 * v);
+      };
+    const add = (a, b, s = 1) => [
+        a[0] + b[0] * s,
+        a[1] + b[1] * s,
+        a[2] + b[2] * s,
+      ],
+      nm = (a) => {
+        const l = Math.hypot(...a) || 1;
+        return [a[0] / l, a[1] / l, a[2] / l];
+      };
+    const cr = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+      ],
+      dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    function spl(p, t) {
+      const n = p.length - 1,
+        x = cl(t) * n,
+        i = Math.min(x | 0, n - 1),
+        f = x - i,
+        g = (j) =>
+          j < 0
+            ? p[0].map((v, k) => 2 * v - p[1][k])
+            : j > n
+              ? p[n].map((v, k) => 2 * v - p[n - 1][k])
+              : p[j];
+      const a = g(i - 1),
+        b = g(i),
+        c = g(i + 1),
+        d = g(i + 2);
+      return b.map(
+        (v, k) =>
+          0.5 *
+          (2 * v +
+            (c[k] - a[k]) * f +
+            (2 * a[k] - 5 * v + 4 * c[k] - d[k]) * f * f +
+            (3 * v - a[k] - 3 * c[k] + d[k]) * f * f * f),
+      );
+    }
+
+    // static scene: z-buffered colour
+    const base = new Float32Array(N * 3),
+      kind = new Uint8Array(N),
+      Z = new Float32Array(N).fill(-190),
+      L = nm(D.LIGHT),
+      HV = nm(add(L, [0, 0, 1]));
+    function put(p, n, col, m, gloss = 0.1) {
+      const x = (p[0] * K + OX) | 0,
+        y = (p[1] * K + OY) | 0;
+      if (x < 0 || y < 0 || x >= W || y >= H) return;
+      const i = y * W + x;
+      if (p[2] <= Z[i]) return;
+      Z[i] = p[2];
+      kind[i] = m;
+      if (n[2] < 0) n = [-n[0], -n[1], -n[2]];
+      const lit = cl((dot(n, L) + 0.12) / 1.12) * 1.2,
+        s = gloss * Math.pow(cl(dot(n, HV)), 14),
+        f = 0.3 * cl(n[2] * 0.55 - n[0] * 0.8);
+      base[i * 3] = col[0] * (lit + 0.2 + f * 0.7) + s;
+      base[i * 3 + 1] = col[1] * (lit * 0.91 + 0.15 + f * 0.75) + s * 0.55;
+      base[i * 3 + 2] = col[2] * (lit * 0.82 + 0.13 + f) + s * 0.6;
+    }
+
+    // Chocolate Cosmos: 8 broad veined petals, dark disc, anthers
+    const heads = [];
+    for (const f of [...D.FLOWERS].sort((a, b) => b[2] - a[2]))
+      if (!heads.some((h) => Math.hypot(h.x - f[0], h.y - f[1]) < 0.72 * h.s))
+        heads.push({ x: f[0], y: f[1], s: f[2] * 1.12 });
+    for (const h of heads) {
+      const s = h.s,
+        ax = (h.x - 346) / 310,
+        ay = (h.y - 455) / 250;
+      h.z =
+        120 * Math.sqrt(Math.max(0.02, 1 - ax * ax - ay * ay)) +
+        1.1 * s +
+        R(-14, 14) -
+        60;
+      const A = nm([
+          0.7 * ax + R(-0.2, 0.2),
+          0.6 * ay - 0.2 + R(-0.2, 0.2),
+          0.85,
+        ]),
+        S = nm(cr([0, 1, 0.02], A)),
+        T = cr(A, S),
+        O = [h.x, h.y, h.z],
+        at = (a, b, c) => add(add(add(O, S, a), T, b), A, c);
+      h.A = A;
+      h.O = O;
+      const spin = R(0, TAU),
+        tone = R(0.8, 1.15) * (0.75 + 0.25 * ss(-10, 70, h.z));
+      for (let q = 0; q < 8; q++) {
+        const a = spin + (q * TAU) / 8 + R(-0.09, 0.09),
+          len = s * R(1, 1.2),
+          wid = s * R(0.36, 0.43),
+          lift = (q % 2) * s * 0.07,
+          c = Math.cos(a),
+          sn = Math.sin(a),
+          curl = R(-0.18, 0.12),
+          rip = R(0, TAU);
+        const P = (u, v) => {
+          const w =
+              wid *
+              (0.22 + 0.85 * ss(0, 0.62, u)) *
+              Math.sqrt(
+                Math.max(0, 1 - Math.pow(cl((u - 0.68) / 0.32), 2.4)) * 0.97 +
+                  0.03,
+              ),
+            r = 0.08 * s + len * u - 0.05 * s * v * v * ss(0.85, 1, u),
+            o = w * v,
+            z =
+              lift +
+              len * (0.24 * u + curl * u * u * u) +
+              w * (0.3 * v * v + 0.045 * Math.cos(8 * v)) +
+              0.04 * s * Math.sin(3 * v + rip) * u * u;
+          return at(r * c - o * sn, r * sn + o * c, z);
+        };
+        const nu = Math.ceil(len * K * 1.5),
+          nv = Math.ceil(wid * 2.3 * K * 1.5);
+        for (let i = 0; i <= nu; i++)
+          for (let j = 0; j <= nv; j++) {
+            const u = i / nu,
+              v = (j / nv) * 2 - 1,
+              p = P(u, v),
+              n = nm(
+                cr(add(P(u + 0.02, v), p, -1), add(P(u, v + 0.04), p, -1)),
+              );
+            const vein =
+                1 + 0.26 * Math.sin(v * 17 + rip + u * 1.5) * (1 - 0.4 * u),
+              m = ss(0.08, 0.6, u),
+              rim = ss(0.7, 1, Math.abs(v)) * 0.13 + ss(0.86, 1, u) * 0.1,
+              t = tone * vein;
+            put(
+              p,
+              n,
+              [
+                (0.075 + 0.17 * m + rim * 0.8) * t * (1 + 0.6 * (vein - 1)),
+                (0.006 + 0.01 * m + rim * 0.12) * t,
+                (0.022 + 0.035 * m + rim * 0.3) * t,
+              ],
+              1,
+              0.12,
+            );
+          }
+      }
+      const ball = (c, r, col, m) => {
+        const n = Math.ceil(r * K * 2) + 1;
+        for (let i = -n; i <= n; i++)
+          for (let j = -n; j <= n; j++) {
+            const x = i / n,
+              y = j / n,
+              q = 1 - x * x - y * y;
+            if (q >= 0)
+              put(
+                add(c, [x * r, y * r, Math.sqrt(q) * r]),
+                [x, y, Math.sqrt(q)],
+                col,
+                m,
+              );
+          }
+      };
+      ball(at(0, 0, s * 0.04), s * 0.25, [0.07, 0.008, 0.018], 2);
+      for (let i = 0; i < 34; i++) {
+        const d = 0.28 * s * Math.sqrt((i + 0.5) / 34),
+          a = i * 2.39996,
+          p = at(d * Math.cos(a), d * Math.sin(a), s * R(0.24, 0.36)),
+          o = i > 19;
+        ball(
+          p,
+          Math.max(1, s * (o ? 0.036 : 0.042)),
+          o
+            ? i % 3
+              ? [0.85, 0.5, 0.3]
+              : [0.95, 0.76, 0.34]
+            : [0.42, 0.03, 0.06],
+          2,
+        );
+      }
+    }
+
+    // stems and tie
+    const KN = D.KNOT;
+    function stem(head, axis) {
+      const aw = add(head, KN, -1),
+        len = Math.hypot(...aw),
+        u = nm(aw),
+        tie = add(KN, [cl(0.055 * aw[0], -13, 13), R(-6, 6), R(-9, 9)]),
+        foot = cl(KN[0] - 8 - 0.2 * aw[0] + R(-35, 35), ...D.FOOT_REACH),
+        ft = [
+          foot,
+          R(...D.FOOT_HEIGHT) - 0.35 * Math.abs(foot - 345),
+          R(-9, 12),
+        ],
+        neck = add(
+          head,
+          nm(
+            add(
+              axis.map((v) => v * 0.45),
+              u,
+              0.75,
+            ),
+          ),
+          -0.28 * len,
+        );
+      neck[2] -= 18;
+      const line = [
+        ft,
+        add(ft, add(tie, ft, -1), 0.5),
+        tie,
+        add(tie, add(neck, tie, -1), 0.5),
+        neck,
+        head,
+      ];
+      for (let i = 0; i <= 900; i++) {
+        const t = i / 900,
+          p = spl(line, t),
+          r = 2.5 * (1.15 - 0.42 * t);
+        for (let j = -4; j <= 4; j++) {
+          const v = j / 4;
+          put(
+            add(p, [v * r, 0, Math.sqrt(1 - v * v) * r]),
+            [v, 0, Math.sqrt(1 - v * v)],
+            [0.33, 0.3, 0.14],
+            3,
+            0.2,
+          );
+        }
+      }
+    }
+    heads.forEach((h) => stem(add(h.O, h.A, -0.1 * h.s), h.A));
+    [3, 4, 5].forEach((i) =>
+      stem(add(D.BUTTERFLIES[i][0], [0, 0, -20]), [
+        D.BUTTERFLIES[i][0][0] > KN[0] ? 1 : -1,
+        -0.1,
+        0.1,
+      ]),
+    );
+
+    // organza ribbon and knot
+    function veil(p, a, shine) {
+      const x = (p[0] * K + OX) | 0,
+        y = (p[1] * K + OY) | 0;
+      if (x < 0 || y < 0 || x >= W || y >= H) return;
+      const i = y * W + x;
+      if (p[2] < Z[i]) return;
+      [0.96, 0.88, 0.8].forEach(
+        (c, k) => (base[i * 3 + k] = base[i * 3 + k] * (1 - a) + c * a * shine),
+      );
+      kind[i] = 4;
+    }
+    for (const [rows, depth, bulge, loop] of D.SHEETS) {
+      const nu = loop ? 300 : 700,
+        nv = loop ? 150 : 70,
+        ph = R(0, TAU),
+        seen = new Set();
+      for (let i = 0; i <= nu; i++) {
+        const u = i / nu,
+          ctr = rows.map((r) => spl(r, 0.5));
+        for (let j = 0; j <= nv; j++) {
+          const w = (j / nv) * 2 - 1,
+            p = spl(
+              rows.map((r) => spl(r, 0.5 + 0.5 * w)),
+              u,
+            ),
+            x = (p[0] * K) | 0,
+            y = (p[1] * K) | 0,
+            key = x * 4096 + y;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const fold = Math.sin(4.2 * w + ph + 7 * u),
+            hem = Math.abs(w) > 0.9 || u > 0.985;
+          p[2] =
+            depth +
+            bulge * Math.sin(Math.PI * u) * (1 - 0.75 * w * w) +
+            4 * fold;
+          veil(
+            p,
+            hem ? 0.7 : 0.2 + 0.12 * fold * fold,
+            0.8 + 0.3 * fold + Math.exp(-(((u - 0.836) / 0.085) ** 2)),
+          );
+        }
+      }
+    }
+    for (let i = -60; i <= 60; i++)
+      for (let j = 0; j <= 100; j++) {
+        const t = i / 60,
+          a = (j / 100) * Math.PI,
+          r = Math.sqrt(1 - Math.abs(t) ** 2.6);
+        veil(
+          [
+            KN[0] + 17 * r * Math.cos(a),
+            KN[1] + 20 * t,
+            50 + 14 * r * Math.sin(a),
+          ],
+          0.85,
+          0.45 + 0.5 * r * Math.sin(a) + 0.15 * Math.sin(10 * t),
+        );
+      }
+
+    // sway field (same anchors and curve as the source)
+    const anc = heads
+      .map((h) => [h.x, h.y, 4.2])
+      .concat([
+        [KN[0], KN[1], 0],
+        [210, 700, 1.8],
+        [485, 730, 1.8],
+        [340, 860, 1],
+        [250, 930, 6],
+        [325, 1040, 10],
+        [433, 960, 6],
+        [415, 1120, 10],
+      ])
+      .map((a) => [...a, 4.57 - R(-0.5, 0.5)]);
+    const GC = W / 8 + 2,
+      GR = H / 8 + 2,
+      wt = [];
+    for (let r = 0; r < GR; r++)
+      for (let c = 0; c < GC; c++) {
+        const x = (c * 8 - OX) / K,
+          y = (r * 8 - OY) / K,
+          l = anc.map((a) =>
+            Math.exp(-((x - a[0]) ** 2 + (y - a[1]) ** 2) / 6400),
+          ),
+          s = l.reduce((a, b) => a + b, 0.02);
+        wt.push(l.map((v, i) => [i, v / s]).filter((e) => e[1] > 0.004));
+      }
+    const bend = new Float32Array(GC * GR * 2);
+    const img = new Float32Array(N * 3),
+      km = new Uint8Array(N);
+    function swing(t) {
+      const wind = anc.map((a) => {
+        const l = a[3] + t * 1.3;
+        return [
+          a[2] * (Math.sin(l) + 0.35 * Math.sin(2 * l + 0.8)),
+          0.32 * a[2] * Math.sin(2 * l + 1.9),
+        ];
+      });
+      wt.forEach((w, g) => {
+        let x = 0,
+          y = 0;
+        for (const [i, v] of w) {
+          x += wind[i][0] * v;
+          y += wind[i][1] * v;
+        }
+        bend[g * 2] = x * K;
+        bend[g * 2 + 1] = y * K;
+      });
+      img.fill(0);
+      km.fill(0);
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          const g = ((y >> 3) * GC + (x >> 3)) * 2,
+            fx = (x & 7) / 8,
+            fy = (y & 7) / 8,
+            q = GC * 2;
+          const mv = (k) =>
+              (bend[g + k] * (1 - fx) + bend[g + k + 2] * fx) * (1 - fy) +
+              (bend[g + q + k] * (1 - fx) + bend[g + q + k + 2] * fx) * fy,
+            sx = (cl(x - mv(0), 0, W - 1) + 0.5) | 0,
+            sy = (cl(y - mv(1), 0, H - 1) + 0.5) | 0,
+            s = sy * W + sx;
+          if (kind[s]) {
+            const i = y * W + x;
+            km[i] = kind[s];
+            img[i * 3] = base[s * 3];
+            img[i * 3 + 1] = base[s * 3 + 1];
+            img[i * 3 + 2] = base[s * 3 + 2];
+          }
+        }
+    }
+
+    // moving layers
+    function blend(x, y, r, g, b, a, m, front = true) {
+      x = (x * K + OX) | 0;
+      y = (y * K + OY) | 0;
+      if (x < 0 || y < 0 || x >= W || y >= H) return;
+      const i = y * W + x,
+        j = i * 3;
+      if (!front && km[i] && km[i] < 5) return;
+      img[j] += (r - img[j]) * a;
+      img[j + 1] += (g - img[j + 1]) * a;
+      img[j + 2] += (b - img[j + 2]) * a;
+      km[i] = m;
+    }
+    function glow(x, y, sz, l, col, m, front, star) {
+      const X = x * K + OX,
+        Y = y * K + OY,
+        s = Math.max(0.75, sz * K),
+        r = Math.ceil(star ? star * K : 2.2 * s);
+      for (let py = Math.max(0, (Y - r) | 0); py < Math.min(H, Y + r); py++)
+        for (let px = Math.max(0, (X - r) | 0); px < Math.min(W, X + r); px++) {
+          const i = py * W + px;
+          if (!front && km[i] && km[i] < 5) continue;
+          const dx = px + 0.5 - X,
+            dy = py + 0.5 - Y,
+            v =
+              l *
+              (star
+                ? Math.exp(-dy * dy - ((dx / r) * 2) ** 2) +
+                  Math.exp(-dx * dx - ((dy / r) * 2) ** 2)
+                : Math.exp(-(dx * dx + dy * dy) / (s * s)));
+          img[i * 3] += v * col[0];
+          img[i * 3 + 1] += v * col[1];
+          img[i * 3 + 2] += v * col[2];
+          if (v > 0.25) km[i] = m;
+        }
+    }
+    const wings = (size) =>
+      [
+        [D.HIND_WING, D.WING_VEINS[1]],
+        [D.FORE_WING, D.WING_VEINS[0]],
+      ].map(([rows, veins]) => {
+        const out = [],
+          nt = Math.ceil(2 * size * K) + 8,
+          nr = Math.ceil(1.4 * size * K) + 5;
+        for (let i = 0; i < nr; i++)
+          for (let j = 0; j < nt; j++) {
+            const r = 0.02 + (0.98 * i) / (nr - 1),
+              t = j / (nt - 1),
+              p = spl(rows, t),
+              ox = p[0] - 0.02,
+              oy = p[1] - 0.02,
+              reach = Math.hypot(ox, oy),
+              sc = 1 - 0.028 * Math.abs(Math.sin(Math.PI * veins.length * t)),
+              th = 1.6 / size;
+            let line = 0;
+            for (const v of veins)
+              line = Math.max(
+                line,
+                Math.exp(
+                  -(
+                    (((t - v - 0.035 * Math.sin(Math.PI * r)) * r * reach * 3) /
+                      th) **
+                    2
+                  ),
+                ),
+              );
+            line *= ss(0.04, 0.2, r);
+            const rim = Math.exp(-((((1 - r) * reach) / (1.5 * th)) ** 2)),
+              spot =
+                Math.exp(-((((r - 0.87) * reach) / (2.2 * th)) ** 2)) *
+                cl(Math.sin(Math.PI * (veins.length + 1) * t)) ** 4;
+            out.push([
+              0.02 + r * ox * sc,
+              0.02 + r * oy * sc,
+              0.48 +
+                0.85 * line +
+                0.7 * rim +
+                0.55 * spot +
+                0.45 * Math.exp(-((r / 0.28) ** 2)),
+              cl(
+                0.42 +
+                  0.4 * line +
+                  0.45 * rim +
+                  0.25 * Math.exp(-((r / 0.35) ** 2)),
+                0,
+                0.95,
+              ),
+              ss(0.1, 0.85, r),
+            ]);
+          }
+        return out;
+      });
+    const big = D.BUTTERFLIES.map((b) => wings(b[1])),
+      little = wings(38);
+    function fly(
+      W2,
+      P,
+      size,
+      head,
+      up,
+      spread,
+      fade,
+      light,
+      tint,
+      front,
+      body,
+    ) {
+      head = nm(head);
+      up = nm(add(up, head, -dot(up, head)));
+      const side = cr(head, up),
+        c = Math.cos(spread),
+        s = Math.sin(spread);
+      const warm = [1, 0.84, 0.66],
+        cool = [0.81, 0.84, 0.93],
+        outer = cool.map((v, k) => v + (warm[k] - v) * tint),
+        heart = [1, 0.77, 0.49];
+      [-1, 1]
+        .map((h) => [
+          add(
+            up.map((v) => v * c),
+            side,
+            h * s,
+          ),
+          add(
+            side.map((v) => v * h * c),
+            up,
+            -s,
+          ),
+        ])
+        .sort((a, b) => a[0][2] - b[0][2])
+        .forEach(([o, n], num) => {
+          const pw =
+            light * (0.7 + 0.55 * Math.abs(dot(n, L))) * (0.8 + 0.2 * num);
+          for (const part of W2)
+            for (const [a, b, br, al, sh] of part) {
+              const k = br * pw;
+              blend(
+                P[0] + size * (a * o[0] + b * head[0] + 0.1 * a * a * n[0]),
+                P[1] + size * (a * o[1] + b * head[1] + 0.1 * a * a * n[1]),
+                (heart[0] + (outer[0] - heart[0]) * sh) * k,
+                (heart[1] + (outer[1] - heart[1]) * sh) * k,
+                (heart[2] + (outer[2] - heart[2]) * sh) * k,
+                al * fade,
+                5,
+                front,
+              );
+            }
+        });
+      if (body) {
+        for (let t = -0.42; t < 0.2; t += 0.008) {
+          const g = size * (t < -0.3 ? 0.015 : t < 0.1 ? 0.03 : 0.02);
+          for (let v = -1; v <= 1; v += 0.2) {
+            const sh =
+              0.55 + 0.75 * Math.sqrt(1 - v * v) + 0.35 * Math.sin(46 * t);
+            blend(
+              P[0] + t * size * head[0] + g * v * side[0],
+              P[1] + t * size * head[1] + g * v * side[1],
+              0.5 * sh,
+              0.33 * sh,
+              0.19 * sh,
+              1,
+              5,
+              front,
+            );
+          }
+        }
+        for (const h of [-1, 1])
+          for (let q = 0; q <= 1; q += 0.02) {
+            const p = add(
+              add(
+                add(P, head, size * (0.18 + 0.34 * q)),
+                side,
+                size * h * 0.16 * q ** 1.3,
+              ),
+              up,
+              -size * 0.1 * q * q,
+            );
+            blend(p[0], p[1], 1, 0.77, 0.49, 0.75, 5, front);
+          }
+      }
+    }
+    const stars = Array.from({ length: 420 }, () => ({
+      x: 346 + R(-666, 666),
+      y: 688 + R(-666, 666),
+      s: R() ** 4,
+      p: R(0, TAU),
+    }));
+    const dust = Array.from({ length: 60 }, () => {
+      const h = heads[R(0, heads.length) | 0];
+      return {
+        x: h.x + R(-40, 40),
+        y: h.y + R(-30, 30),
+        p: R(),
+        r: R(60, 200),
+      };
+    });
+    const spark = Array.from({ length: 54 }, () => {
+      const h = heads[R(0, heads.length) | 0],
+        a = R(0, TAU);
+      return {
+        x: h.x + h.s * R(0.6, 1.3) * Math.cos(a),
+        y: h.y + h.s * R(0.6, 1.3) * Math.sin(a),
+        p: R(0, TAU),
+        r: R(13, 32),
+      };
+    });
+    const gold = [1, 0.8, 0.5];
+    function scene(t) {
+      swing(t);
+      for (const s of stars)
+        glow(
+          s.x,
+          s.y,
+          0.8 + 1.5 * s.s,
+          (0.45 + 2 * s.s) * (0.55 + 0.45 * Math.cos(s.p + t * 1.5)),
+          gold,
+          6,
+          false,
+        );
+      for (const d of dust) {
+        const q = (d.p + t * 0.06) % 1;
+        glow(
+          d.x + 8 * Math.sin(t + d.p * 9),
+          d.y - d.r * (q - 0.2),
+          1.3,
+          0.9 * Math.sin(Math.PI * q) ** 1.5,
+          gold,
+          6,
+          true,
+        );
+      }
+      D.DRIFTERS.forEach(([[x, y], ang, sz], n) => {
+        const a = ang[2] + t * 0.5,
+          b = ang[0] + t * 0.8,
+          c = Math.cos(a),
+          s = Math.sin(a),
+          f = Math.cos(b),
+          oy = ((y + t * 14 + 200) % 1600) - 200;
+        for (let u = 0; u <= 1; u += 0.04) {
+          const half =
+            0.36 *
+            (0.3 + 0.75 * ss(0, 0.6, u)) *
+            Math.sqrt(1 - cl((u - 0.6) / 0.4) ** 2.4) *
+            sz;
+          for (let v = -1; v <= 1; v += 0.08) {
+            const px = half * v,
+              py = (u - 0.5) * sz * f,
+              l = 0.25 + 0.6 * Math.abs(Math.sin(b + v));
+            blend(
+              x + 10 * Math.sin(t * 0.7 + n) + px * c - py * s,
+              oy + px * s + py * c,
+              0.34 * l,
+              0.03 * l,
+              0.09 * l,
+              1,
+              1,
+              false,
+            );
+          }
+        }
+      });
+      D.FREED.forEach(([x, y, sz, sp, fade, lean, hand], n) => {
+        const X = x + 7 * Math.sin(t * 0.9 + n),
+          Y = y + 9 * Math.sin(t * 1.4 + n * 2);
+        fly(
+          little,
+          [X, Y, 0],
+          sz,
+          [lean, -0.9, 0.2],
+          [0.7 * hand, -0.35, 0.7],
+          sp + 0.45 * Math.sin(t * 7 + n),
+          fade,
+          1.25,
+          0.8,
+          true,
+          false,
+        );
+        for (let k = 0; k < 6; k++)
+          glow(
+            X + 9 * Math.sin(n + k * 5),
+            Y + 12 + 11 * k,
+            1.3,
+            fade * (1 - k / 6),
+            gold,
+            6,
+            true,
+          );
+      });
+      D.BUTTERFLIES.map((b, i) => i)
+        .sort((a, b) => D.BUTTERFLIES[a][0][2] - D.BUTTERFLIES[b][0][2])
+        .forEach((i) => {
+          const [p, sz, head, up, tint, sp, flying] = D.BUTTERFLIES[i];
+          let P = p;
+          if (flying) {
+            for (let k = 0; k < 46; k++) {
+              const q = k / 45,
+                m = spl(D.TRAIL, q);
+              glow(
+                m[0] + (9 + 16 * q) * Math.sin(k * 7 + t),
+                m[1] + (9 + 16 * q) * Math.cos(k * 11 + t) + 46 * q ** 1.5,
+                1.4,
+                1.5 * (1 - q) ** 1.4 * m[3],
+                gold,
+                6,
+                m[2] > 0,
+              );
+            }
+            P = add(p, [3 * Math.sin(t * 1.7), 5 * Math.sin(t * 2.3), 0]);
+          } else {
+            const g =
+              ((cl((p[1] * K + OY) / 8, 0, GR - 1) | 0) * GC +
+                (cl((p[0] * K + OX) / 8, 0, GC - 1) | 0)) *
+              2;
+            P = add(p, [bend[g] / K, bend[g + 1] / K, 0]);
+          }
+          fly(
+            big[i],
+            P,
+            sz,
+            head,
+            up,
+            sp +
+              (flying
+                ? 0.5 * Math.sin(t * 8)
+                : 0.22 * Math.sin(t * 2.6 + i * 2)),
+            1,
+            flying ? 1.5 : 1.3,
+            tint,
+            p[2] > 0,
+            true,
+          );
+        });
+      for (const s of spark) {
+        const l = (0.5 + 0.5 * Math.cos(s.p + t * 2.2)) ** 7;
+        if (l > 0.03)
+          glow(
+            s.x,
+            s.y,
+            2,
+            2.4 * l,
+            [1, 0.93, 0.8],
+            7,
+            true,
+            s.r * (0.45 + 0.55 * l),
+          );
+      }
+    }
+
+    // ASCII pass with edge-glyph matching and bloom
+    const words = [
+        "",
+        "blossom",
+        "pollen",
+        "stem",
+        "organza",
+        "butterfly",
+        "·*",
+        "*+·",
+      ],
+      edges = [...new Set(`/\\|_-=()[]<>^v~'\`",.:;+*LJTYV7rjilcoxzbdpq`)];
+    const cv = document.getElementById("c"),
+      X = cv.getContext("2d"),
+      out = X.createImageData(1080, 1920),
+      px = new Uint32Array(out.data.buffer),
+      atlas = {},
+      shape = [];
+    const g = Object.assign(document.createElement("canvas"), {
+      width: CW,
+      height: CH,
+    }).getContext("2d", { willReadFrequently: true });
+    for (const ch of new Set([...words.join(""), ...edges])) {
+      g.clearRect(0, 0, CW, CH);
+      g.fillStyle = "#fff";
+      g.font = 'bold 7px Consolas,"Courier New",monospace';
+      g.textBaseline = "middle";
+      g.fillText(ch, 0, CH / 2);
+      atlas[ch] = Float32Array.from(
+        { length: CW * CH },
+        (_, i) => g.getImageData(0, 0, CW, CH).data[i * 4 + 3] / 255,
+      );
+    }
+    for (const ch of edges) {
+      const v = [0, 0, 0, 0, 0, 0];
+      atlas[ch].forEach(
+        (a, i) => (v[((i / CW / 2) | 0) * 2 + (((i % CW) / 2) | 0)] += a),
+      );
+      const m = v.reduce((a, b) => a + b) / 6,
+        d = v.map((a) => a - m),
+        l = Math.hypot(...d) || 1;
+      shape.push(d.map((a) => a / l));
+    }
+    const BW = CO / 2,
+      BH = RO / 2,
+      bl = new Float32Array(BW * BH * 3),
+      tmp = new Float32Array(BW * BH * 3),
+      acc = new Float32Array(BW * BH * 3);
+    function blur(a, b, r, step, len, lines, ls) {
+      for (let l = 0; l < lines; l++)
+        for (let c = 0; c < 3; c++) {
+          let s = 0;
+          const o = l * ls * 3 + c;
+          for (let i = -r; i < len + r; i++) {
+            if (i + r < len) s += a[o + (i + r) * step * 3];
+            if (i - r - 1 >= 0) s -= a[o + (i - r - 1) * step * 3];
+            if (i >= 0 && i < len) b[o + i * step * 3] = s / (2 * r + 1);
+          }
+        }
+    }
+    function bloom() {
+      bl.fill(0);
+      acc.fill(0);
+      for (let i = 0; i < N; i++) {
+        const o = (((((i / W) | 0) / 6) | 0) * BW + (((i % W) / 4) | 0)) * 3;
+        for (let c = 0; c < 3; c++)
+          bl[o + c] += Math.min(1, img[i * 3 + c]) / 24;
+      }
+      for (let i = 0; i < bl.length; i += 3) {
+        const k = cl((Math.max(bl[i], bl[i + 1], bl[i + 2]) - 0.4) / 0.6);
+        bl[i] *= k;
+        bl[i + 1] *= k;
+        bl[i + 2] *= k;
+      }
+      for (const [r, gn] of [
+        [1, 0.35],
+        [3, 0.3],
+        [9, 0.22],
+      ]) {
+        blur(bl, tmp, r, 1, BW, BH, BW);
+        const o = new Float32Array(bl.length);
+        blur(tmp, o, r, BW, BH, BW, 1);
+        for (let i = 0; i < o.length; i++)
+          acc[i] += o[i] * gn * [1, 0.82, 0.58][i % 3];
+      }
+    }
+    const col = new Float32Array(18),
+      lum = new Float32Array(6);
+    function expose(r, gr, b, k) {
+      const y = 0.3 * r + 0.59 * gr + 0.11 * b;
+      r = Math.max(0, y + (r - y) * 1.2) * 1.42;
+      gr = Math.max(0, y + (gr - y) * 1.2) * 1.42;
+      b = Math.max(0, y + (b - y) * 1.2) * 1.42;
+      const p = Math.max(r, gr, b, 1e-6),
+        s = p > 0.75 ? (1 - 0.25 * Math.exp(-(p - 0.75) / 0.25)) / p : 1;
+      return [r * s * k * 255, gr * s * k * 255, b * s * k * 255];
+    }
+    function paint() {
+      bloom();
+      let letters = 0;
+      for (let cy = 0; cy < RO; cy++)
+        for (let cx = 0; cx < CO; cx++) {
+          let m = 0,
+            r = 0,
+            gg = 0,
+            b = 0,
+            lo = 9,
+            hi = 0;
+          const bi = ((cy >> 1) * BW + (cx >> 1)) * 3,
+            G0 = acc[bi],
+            G1 = acc[bi + 1],
+            G2 = acc[bi + 2];
+          for (let q = 0; q < 6; q++) {
+            const i = (cy * 3 + (q >> 1)) * W + cx * 2 + (q & 1),
+              R0 = img[i * 3] + 0.25 * G0,
+              R1 = img[i * 3 + 1] + 0.25 * G1,
+              R2 = img[i * 3 + 2] + 0.25 * G2,
+              l = 0.3 * R0 + 0.59 * R1 + 0.11 * R2;
+            col[q * 3] = R0;
+            col[q * 3 + 1] = R1;
+            col[q * 3 + 2] = R2;
+            r += R0 / 6;
+            gg += R1 / 6;
+            b += R2 / 6;
+            lum[q] = l;
+            if (l < lo) lo = l;
+            if (l > hi) hi = l;
+            if (km[i] > m) m = km[i];
+          }
+          if (!m && G0 < 0.004) {
+            for (let y = 0; y < CH; y++)
+              px.fill(
+                0xff000000,
+                (cy * CH + y) * 1080 + cx * CW,
+                (cy * CH + y) * 1080 + cx * CW + CW,
+              );
+            continue;
+          }
+          let ch = " ",
+            f,
+            bg;
+          if (Math.max(r, gg, b) >= 0.03 && m) {
+            const w = words[m];
+            ch = w[(cx + 5 * cy) % w.length];
+          }
+          f = expose(r, gg, b, 1);
+          bg = [f[0] * 0.62, f[1] * 0.62, f[2] * 0.62];
+          if (hi - lo > Math.max(0.07, 0.26 * hi)) {
+            let best = -9,
+              bm = 0;
+            const sh = Array.from(lum, (l) => (l - lo) / (hi - lo)),
+              mean = sh.reduce((a, b) => a + b) / 6;
+            shape.forEach((s, e) => {
+              let d = 0;
+              for (let q = 0; q < 6; q++) d += s[q] * (sh[q] - mean);
+              if (d > best) {
+                best = d;
+                bm = e;
+              }
+            });
+            if (m !== 7) ch = edges[bm];
+            let br = [0, 0, 0],
+              dk = [0, 0, 0],
+              a = 0,
+              c = 0;
+            for (let q = 0; q < 6; q++) {
+              const u = sh[q] ** 2,
+                v = (1 - sh[q]) ** 2;
+              a += u;
+              c += v;
+              for (let k = 0; k < 3; k++) {
+                br[k] += col[q * 3 + k] * u;
+                dk[k] += col[q * 3 + k] * v;
+              }
+            }
+            f = expose(
+              (br[0] / a) * 1.12,
+              (br[1] / a) * 1.12,
+              (br[2] / a) * 1.12,
+              1,
+            );
+            bg = expose(dk[0] / c, dk[1] / c, dk[2] / c, 0.62);
+          }
+          const gl = atlas[ch];
+          if (ch !== " ") letters++;
+          for (let y = 0; y < CH; y++)
+            for (let x = 0; x < CW; x++) {
+              const a = ch === " " ? 0 : gl[y * CW + x],
+                j = (cy * CH + y) * 1080 + cx * CW + x;
+              px[j] =
+                0xff000000 |
+                (Math.min(
+                  255,
+                  Math.max(f[2] * a + bg[2] * (1 - a), G2 * 255),
+                ) <<
+                  16) |
+                (Math.min(
+                  255,
+                  Math.max(f[1] * a + bg[1] * (1 - a), G1 * 255),
+                ) <<
+                  8) |
+                Math.min(255, Math.max(f[0] * a + bg[0] * (1 - a), G0 * 255));
+            }
+        }
+      X.putImageData(out, 0, 0);
+      X.font = "26px Consolas,monospace";
+      [
+        [D.USERNAME, "#e1e1e6"],
+        [`bloom 100%   butterflies aloft ${D.FREED.length + 1}`, "#887a64"],
+        [`letters ${letters.toLocaleString("en-US")}`, "#887a64"],
+      ].forEach((l, i) => {
+        X.fillStyle = l[1];
+        X.fillText(l[0], 56, 1790 + i * 33);
+      });
+    }
+    let last = -99;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function loop(ms) {
+      if (ms - last > 40) {
+        last = ms;
+        scene(ms / 1000);
+        paint();
+      }
+      // if (!still)
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</html>
