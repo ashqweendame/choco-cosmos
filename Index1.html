@@ -479,38 +479,21 @@
       Z = new Float32Array(N).fill(-190),
       L = nm(D.LIGHT),
       HV = nm(add(L, [0, 0, 1]));
-    // every surface point is kept so the opening can replay it growing
-    const PT = new Float32Array(2200000 * 9),
-      lines = [],
-      END = 4;
-    let count = 0,
-      cur = 0,
-      prog = -1,
-      T = 99,
-      air = 1,
-      tie = 1;
-    function plot(px, py, z, r, g, b, m) {
-      const x = (px * K + OX) | 0,
-        y = (py * K + OY) | 0;
+    function put(p, n, col, m, gloss = 0.1) {
+      const x = (p[0] * K + OX) | 0,
+        y = (p[1] * K + OY) | 0;
       if (x < 0 || y < 0 || x >= W || y >= H) return;
       const i = y * W + x;
-      if (z <= Z[i]) return;
-      Z[i] = z;
+      if (p[2] <= Z[i]) return;
+      Z[i] = p[2];
       kind[i] = m;
-      base[i * 3] = r;
-      base[i * 3 + 1] = g;
-      base[i * 3 + 2] = b;
-    }
-    function put(p, n, col, m, gloss = 0.1) {
       if (n[2] < 0) n = [-n[0], -n[1], -n[2]];
       const lit = cl((dot(n, L) + 0.12) / 1.12) * 1.2,
         s = gloss * Math.pow(cl(dot(n, HV)), 14),
-        f = 0.3 * cl(n[2] * 0.55 - n[0] * 0.8),
-        r = col[0] * (lit + 0.2 + f * 0.7) + s,
-        g = col[1] * (lit * 0.91 + 0.15 + f * 0.75) + s * 0.55,
-        b = col[2] * (lit * 0.82 + 0.13 + f) + s * 0.6;
-      PT.set([p[0], p[1], p[2], r, g, b, m, cur, prog], count++ * 9);
-      plot(p[0], p[1], p[2], r, g, b, m);
+        f = 0.3 * cl(n[2] * 0.55 - n[0] * 0.8);
+      base[i * 3] = col[0] * (lit + 0.2 + f * 0.7) + s;
+      base[i * 3 + 1] = col[1] * (lit * 0.91 + 0.15 + f * 0.75) + s * 0.55;
+      base[i * 3 + 2] = col[2] * (lit * 0.82 + 0.13 + f) + s * 0.6;
     }
 
     // Chocolate Cosmos: 8 broad veined petals, dark disc, anthers
@@ -519,7 +502,6 @@
       if (!heads.some((h) => Math.hypot(h.x - f[0], h.y - f[1]) < 0.72 * h.s))
         heads.push({ x: f[0], y: f[1], s: f[2] * 1.12 });
     for (const h of heads) {
-      cur = heads.indexOf(h);
       const s = h.s,
         ax = (h.x - 346) / 310,
         ay = (h.y - 455) / 250;
@@ -663,9 +645,8 @@
         neck,
         head,
       ];
-      cur = lines.push(line) - 1;
       for (let i = 0; i <= 900; i++) {
-        const t = (prog = i / 900),
+        const t = i / 900,
           p = spl(line, t),
           r = 2.5 * (1.15 - 0.42 * t);
         for (let j = -4; j <= 4; j++) {
@@ -689,149 +670,66 @@
       ]),
     );
 
-    // opening: stems grow with a bud on the tip, then petals unfurl, centre first
-    const delay = lines.map(() => R(0, 0.4));
-    heads.forEach(
-      (h) =>
-        (h.start =
-          1.8 + cl(Math.hypot(h.x - 346, h.y - 470) / 300) * 0.8 + R(0, 0.2)),
-    );
-    function grow(t) {
-      base.fill(0);
-      kind.fill(0);
-      Z.fill(-190);
-      const st = lines.map((l, i) => {
-        const g = ss(0.4 + delay[i], 1.9 + delay[i], t),
-          a = spl(l, g),
-          b = l[l.length - 1],
-          h = heads[i],
-          o = h ? ss(h.start, h.start + 1, t) : 0;
-        return {
-          g,
-          o,
-          h,
-          d: [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
-          w: 0.18 + 0.82 * o,
-          k: 0.4 + 0.6 * ss(0, 0.5, o),
-        };
-      });
-      for (let i = 0; i < count * 9; i += 9) {
-        const q = st[PT[i + 7]],
-          pr = PT[i + 8];
-        let x = PT[i],
-          y = PT[i + 1],
-          z = PT[i + 2];
-        if (pr >= 0) {
-          if (pr > q.g) continue;
-        } else {
-          if (q.o <= 0) continue;
-          const { O, A } = q.h,
-            rx = x - O[0],
-            ry = y - O[1],
-            rz = z - O[2],
-            h = rx * A[0] + ry * A[1] + rz * A[2],
-            ax = rx - A[0] * h,
-            ay = ry - A[1] * h,
-            az = rz - A[2] * h,
-            up =
-              h * q.k +
-              Math.sqrt(ax * ax + ay * ay + az * az) * 0.8 * (1 - q.o) * q.k,
-            w = q.w * q.k;
-          x = O[0] + q.d[0] + ax * w + A[0] * up;
-          y = O[1] + q.d[1] + ay * w + A[1] * up;
-          z = O[2] + q.d[2] + az * w + A[2] * up;
-        }
-        plot(x, y, z, PT[i + 3], PT[i + 4], PT[i + 5], PT[i + 6]);
-      }
-    }
-
-    // organza ribbon and knot: rest shape once, flutter every frame
-    const solidZ = Z.slice(),
-      solid = base.slice(),
-      solidKind = kind.slice(),
-      stamp = new Uint32Array(N);
-    let frame = 0;
-    function veil(x, y, z, a, shine) {
-      x = (x * K + OX) | 0;
-      y = (y * K + OY) | 0;
+    // organza ribbon and knot
+    function veil(p, a, shine) {
+      const x = (p[0] * K + OX) | 0,
+        y = (p[1] * K + OY) | 0;
       if (x < 0 || y < 0 || x >= W || y >= H) return;
       const i = y * W + x;
-      if (z < Z[i] || stamp[i] === frame) return;
-      stamp[i] = frame;
-      a *= tie;
-      if (!a) return;
-      base[i * 3] += (0.96 * shine - base[i * 3]) * a;
-      base[i * 3 + 1] += (0.88 * shine - base[i * 3 + 1]) * a;
-      base[i * 3 + 2] += (0.8 * shine - base[i * 3 + 2]) * a;
+      if (p[2] < Z[i]) return;
+      [0.96, 0.88, 0.8].forEach(
+        (c, k) => (base[i * 3 + k] = base[i * 3 + k] * (1 - a) + c * a * shine),
+      );
       kind[i] = 4;
     }
-    const sheets = D.SHEETS.map(([rows, depth, bulge, loop]) => {
+    for (const [rows, depth, bulge, loop] of D.SHEETS) {
       const nu = loop ? 300 : 700,
         nv = loop ? 150 : 70,
-        pts = [],
-        seen = new Set(),
-        ph = R(0, TAU);
+        ph = R(0, TAU),
+        seen = new Set();
       for (let i = 0; i <= nu; i++) {
-        const u = i / nu;
+        const u = i / nu,
+          ctr = rows.map((r) => spl(r, 0.5));
         for (let j = 0; j <= nv; j++) {
           const w = (j / nv) * 2 - 1,
             p = spl(
               rows.map((r) => spl(r, 0.5 + 0.5 * w)),
               u,
             ),
-            key = ((p[0] * K * 1.4) | 0) * 8192 + ((p[1] * K * 1.4) | 0);
-          if (!seen.has(key)) {
-            seen.add(key);
-            pts.push([p[0], p[1], u, w]);
-          }
-        }
-      }
-      return { pts, depth, bulge, loop, ph };
-    });
-    function ribbon(t) {
-      frame++;
-      if (T < END) grow(T);
-      else {
-        base.set(solid);
-        kind.set(solidKind);
-        Z.set(solidZ);
-      }
-      const run = (0.836 + t * 0.22) % 1.3;
-      for (const { pts, depth, bulge, loop, ph } of sheets)
-        for (const [x0, y0, u, w] of pts) {
-          if (!loop && u > ss(2.8, 4.2, T)) continue;
-          const x = loop ? D.KNOT[0] + (x0 - D.KNOT[0]) * tie : x0,
-            y = loop ? D.KNOT[1] + (y0 - D.KNOT[1]) * tie : y0;
-          const wave = loop
-              ? Math.sin(t * 2.2 + ph + 2 * u)
-              : Math.sin(7 * u - t * 3.4 + ph),
-            fold = Math.sin(4.2 * w + ph + 7 * u - t * 3),
-            amp = loop ? 3 * Math.sin(Math.PI * u) : 11 * u,
+            x = (p[0] * K) | 0,
+            y = (p[1] * K) | 0,
+            key = x * 4096 + y;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const fold = Math.sin(4.2 * w + ph + 7 * u),
             hem = Math.abs(w) > 0.9 || u > 0.985;
-          veil(
-            x + amp * wave,
-            y + amp * (loop ? 0.8 : 0.25) * wave,
+          p[2] =
             depth +
-              bulge * Math.sin(Math.PI * u) * (1 - 0.75 * w * w) +
-              4 * fold,
-            hem ? 0.7 : 0.2 + 0.12 * fold * fold,
-            0.8 + 0.3 * fold + Math.exp(-(((u - run) / 0.085) ** 2)),
-          );
-        }
-      for (let i = -60; i <= 60; i++)
-        for (let j = 0; j <= 100; j++) {
-          const q = i / 60,
-            a = (j / 100) * Math.PI,
-            r = Math.sqrt(1 - Math.abs(q) ** 2.6);
+            bulge * Math.sin(Math.PI * u) * (1 - 0.75 * w * w) +
+            4 * fold;
           veil(
-            D.KNOT[0] + 17 * r * Math.cos(a),
-            D.KNOT[1] + 20 * q,
-            50 + 14 * r * Math.sin(a),
-            0.85,
-            0.45 + 0.5 * r * Math.sin(a) + 0.15 * Math.sin(10 * q),
+            p,
+            hem ? 0.7 : 0.2 + 0.12 * fold * fold,
+            0.8 + 0.3 * fold + Math.exp(-(((u - 0.836) / 0.085) ** 2)),
           );
         }
+      }
     }
+    for (let i = -60; i <= 60; i++)
+      for (let j = 0; j <= 100; j++) {
+        const t = i / 60,
+          a = (j / 100) * Math.PI,
+          r = Math.sqrt(1 - Math.abs(t) ** 2.6);
+        veil(
+          [
+            KN[0] + 17 * r * Math.cos(a),
+            KN[1] + 20 * t,
+            50 + 14 * r * Math.sin(a),
+          ],
+          0.85,
+          0.45 + 0.5 * r * Math.sin(a) + 0.15 * Math.sin(10 * t),
+        );
+      }
 
     // sway field (same anchors and curve as the source)
     const anc = heads
@@ -863,10 +761,7 @@
     const bend = new Float32Array(GC * GR * 2);
     const img = new Float32Array(N * 3),
       km = new Uint8Array(N);
-    let mx = 0,
-      my = 0;
     function swing(t) {
-      ribbon(t);
       const wind = anc.map((a) => {
         const l = a[3] + t * 1.3;
         return [
@@ -892,15 +787,11 @@
             fx = (x & 7) / 8,
             fy = (y & 7) / 8,
             q = GC * 2;
-          if (!(x & 3)) {
-            const mv = (k) =>
+          const mv = (k) =>
               (bend[g + k] * (1 - fx) + bend[g + k + 2] * fx) * (1 - fy) +
-              (bend[g + q + k] * (1 - fx) + bend[g + q + k + 2] * fx) * fy;
-            mx = mv(0);
-            my = mv(1);
-          }
-          const sx = (cl(x - mx, 0, W - 1) + 0.5) | 0,
-            sy = (cl(y - my, 0, H - 1) + 0.5) | 0,
+              (bend[g + q + k] * (1 - fx) + bend[g + q + k + 2] * fx) * fy,
+            sx = (cl(x - mv(0), 0, W - 1) + 0.5) | 0,
+            sy = (cl(y - mv(1), 0, H - 1) + 0.5) | 0,
             s = sy * W + sx;
           if (kind[s]) {
             const i = y * W + x;
@@ -920,8 +811,6 @@
       const i = y * W + x,
         j = i * 3;
       if (!front && km[i] && km[i] < 5) return;
-      a *= air;
-      if (!a) return;
       img[j] += (r - img[j]) * a;
       img[j + 1] += (g - img[j + 1]) * a;
       img[j + 2] += (b - img[j + 2]) * a;
@@ -1095,16 +984,6 @@
           }
       }
     }
-    const tiny = wings(20),
-      swarm = heads.concat(heads.filter((h, i) => i % 2 == 0)).map((h, i) => ({
-        h,
-        x: 346 + R(-270, 270),
-        y: R(880, 1220),
-        a: R(0, 0.5),
-        p: R(0, TAU),
-        ex: i < heads.length ? 0 : R(-45, 45),
-        ey: i < heads.length ? 0 : R(-45, 45),
-      }));
     const stars = Array.from({ length: 420 }, () => ({
       x: 346 + R(-666, 666),
       y: 688 + R(-666, 666),
@@ -1131,30 +1010,7 @@
       };
     });
     const gold = [1, 0.8, 0.5];
-    function lamp(x, y, f) {
-      const X0 = x * K + OX,
-        Y0 = y * K + OY,
-        r = 85 * K,
-        e = (r * 1.6) | 0;
-      for (let py = Math.max(0, (Y0 - e) | 0); py < Math.min(H, Y0 + e); py++)
-        for (
-          let px = Math.max(0, (X0 - e) | 0);
-          px < Math.min(W, X0 + e);
-          px++
-        ) {
-          const i = py * W + px;
-          if (!km[i] || km[i] > 4) continue;
-          const g =
-            f * 0.9 * Math.exp(-((px - X0) ** 2 + (py - Y0) ** 2) / (r * r));
-          img[i * 3] += (img[i * 3] + 0.05) * g;
-          img[i * 3 + 1] += (img[i * 3 + 1] + 0.03) * g * 0.7;
-          img[i * 3 + 2] += img[i * 3 + 2] * g * 0.35;
-        }
-    }
     function scene(t) {
-      T = t;
-      air = 1;
-      tie = ss(2.2, 3, t);
       swing(t);
       for (const s of stars)
         glow(
@@ -1208,50 +1064,17 @@
           }
         }
       });
-      for (const m of swarm) {
-        const end = m.h.start + 0.25,
-          f = ss(m.a, m.a + 0.3, t) * (1 - ss(end, end + 0.55, t));
-        if (f <= 0) continue;
-        const q = ss(m.a, end, t),
-          w = (1 - q) * 40;
-        fly(
-          tiny,
-          [
-            m.x + (m.h.x + m.ex - m.x) * q + w * Math.sin(q * 7 + m.p),
-            m.y + (m.h.y + m.ey - m.y) * q + w * Math.cos(q * 9 + m.p),
-            0,
-          ],
-          25,
-          [0.35 * Math.sin(m.p), -0.9, 0.2],
-          [0.7 * Math.cos(m.p), -0.35, 0.7],
-          0.75 + 0.6 * Math.sin(t * 15 + m.p),
-          f,
-          1.2,
-          0.7,
-          true,
-          false,
-        );
-      }
       D.FREED.forEach(([x, y, sz, sp, fade, lean, hand], n) => {
-        if (t < 6 + n * 0.12) return;
-        const q = ((t - 6 - n * 0.12) / 8) % 1,
-          sx = 346 + (x - 346) * 0.35,
-          sy = 420 + (y - 420) * 0.35,
-          X = sx + (x - sx) * 1.35 * q + 9 * Math.sin(t * 0.9 + n),
-          Y =
-            sy +
-            (y - sy) * 1.35 * q -
-            40 * q * q +
-            9 * Math.sin(t * 1.4 + n * 2),
-          f = fade * Math.min(1, 4 * Math.sin(Math.PI * q));
+        const X = x + 7 * Math.sin(t * 0.9 + n),
+          Y = y + 9 * Math.sin(t * 1.4 + n * 2);
         fly(
           little,
           [X, Y, 0],
-          sz * (0.7 + 0.35 * q),
+          sz,
           [lean, -0.9, 0.2],
           [0.7 * hand, -0.35, 0.7],
           sp + 0.45 * Math.sin(t * 7 + n),
-          f,
+          fade,
           1.25,
           0.8,
           true,
@@ -1262,57 +1085,32 @@
             X + 9 * Math.sin(n + k * 5),
             Y + 12 + 11 * k,
             1.3,
-            f * (1 - k / 6),
+            fade * (1 - k / 6),
             gold,
             6,
             true,
           );
       });
-      air = ss(2.7, 3.4, t);
-      const come = 1 - ss(2.7, 4.4, t);
       D.BUTTERFLIES.map((b, i) => i)
         .sort((a, b) => D.BUTTERFLIES[a][0][2] - D.BUTTERFLIES[b][0][2])
         .forEach((i) => {
           const [p, sz, head, up, tint, sp, flying] = D.BUTTERFLIES[i];
           let P = p;
-          let hd = head,
-            fade = 1,
-            front = p[2] > 0;
           if (flying) {
-            const c = t < 4.5 ? 0.6 : ((t - 4.5) / 12 + 0.6) % 1,
-              q = c < 0.55 ? 1 - ss(0, 0.55, c) : 0,
-              at = spl(D.TRAIL, q),
-              ahead = spl(D.TRAIL, q - 0.04),
-              behind = spl(D.TRAIL, q + 0.04),
-              lift = ss(0.86, 1, c),
-              home = ss(0.2, 0, q);
-            fade = ss(0, 0.08, c) * (1 - lift);
-            front = at[2] > 0 || q === 0;
-            hd = [0, 1, 2].map((k) => {
-              const d = nm(add(ahead.slice(0, 3), behind.slice(0, 3), -1));
-              return d[k] * (1 - home) + head[k] * home;
-            });
             for (let k = 0; k < 46; k++) {
-              const v = k / 45,
-                m = spl(D.TRAIL, q + v * (1 - q));
+              const q = k / 45,
+                m = spl(D.TRAIL, q);
               glow(
-                m[0] + (9 + 16 * v) * Math.sin(k * 7 + t * 2),
-                m[1] + (9 + 16 * v) * Math.cos(k * 11 + t * 2) + 46 * v ** 1.5,
+                m[0] + (9 + 16 * q) * Math.sin(k * 7 + t),
+                m[1] + (9 + 16 * q) * Math.cos(k * 11 + t) + 46 * q ** 1.5,
                 1.4,
-                1.5 * (1 - v) ** 1.4 * m[3] * fade * air,
+                1.5 * (1 - q) ** 1.4 * m[3],
                 gold,
                 6,
                 m[2] > 0,
               );
             }
-            P = q
-              ? [at[0], at[1] + 4 * Math.sin(t * 3), at[2]]
-              : add(p, [
-                  3 * Math.sin(t * 1.7) - 40 * lift,
-                  5 * Math.sin(t * 2.3) - 90 * lift,
-                  0,
-                ]);
-            lamp(P[0], P[1], fade * air);
+            P = add(p, [3 * Math.sin(t * 1.7), 5 * Math.sin(t * 2.3), 0]);
           } else {
             const g =
               ((cl((p[1] * K + OY) / 8, 0, GR - 1) | 0) * GC +
@@ -1320,27 +1118,24 @@
               2;
             P = add(p, [bend[g] / K, bend[g + 1] / K, 0]);
           }
-          P = add(P, [Math.sign(p[0] - 346) * 260 * come, -220 * come, 0]);
           fly(
             big[i],
             P,
             sz,
-            hd,
+            head,
             up,
             sp +
               (flying
                 ? 0.5 * Math.sin(t * 8)
                 : 0.22 * Math.sin(t * 2.6 + i * 2)),
-            fade,
+            1,
             flying ? 1.5 : 1.3,
             tint,
-            front,
+            p[2] > 0,
             true,
           );
         });
-      air = 1;
       for (const s of spark) {
-        if (t < 4) break;
         const l = (0.5 + 0.5 * Math.cos(s.p + t * 2.2)) ** 7;
         if (l > 0.03)
           glow(
@@ -1564,23 +1359,22 @@
       X.font = "26px Consolas,monospace";
       [
         [D.USERNAME, "#e1e1e6"],
-        [`butterflies aloft ${D.FREED.length + 1}`, "#887a64"],
+        [`bloom 100%   butterflies aloft ${D.FREED.length + 1}`, "#887a64"],
         [`letters ${letters.toLocaleString("en-US")}`, "#887a64"],
       ].forEach((l, i) => {
         X.fillStyle = l[1];
         X.fillText(l[0], 56, 1790 + i * 33);
       });
     }
-    let last = -99,
-      t0 = null;
-    cv.onclick = () => (t0 = null);
+    let last = -99;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     function loop(ms) {
       if (ms - last > 40) {
         last = ms;
-        if (t0 === null) t0 = ms;
-        scene((ms - t0) / 1000);
+        scene(ms / 1000);
         paint();
       }
+      // if (!still)
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
